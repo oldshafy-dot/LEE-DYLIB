@@ -21,7 +21,8 @@ jobs:
           set -euxo pipefail
           rm -rf "$THEOS"
           git clone --depth=1 --recursive https://github.com/theos/theos.git "$THEOS"
-          test -f "$THEOS/Makefile"
+          test -f "$THEOS/makefiles/common.mk"
+          test -d "$THEOS/makefiles"
           mkdir -p "$THEOS/sdks"
           SDK_ROOT="$(xcode-select -p)/Platforms/iPhoneOS.platform/Developer/SDKs"
           SDK="$(find "$SDK_ROOT" -maxdepth 1 -type d -name 'iPhoneOS*.sdk' | sort -V | tail -1)"
