@@ -15,6 +15,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install build prerequisites
+        shell: bash
+        run: |
+          set -euxo pipefail
+          brew install ldid xz
+          command -v ldid
+          ldid -V || true
+
       - name: Install Theos
         shell: bash
         run: |
@@ -38,6 +46,7 @@ jobs:
           xcodebuild -version
           clang --version
           xcrun --sdk iphoneos --show-sdk-path
+          ldid -V || true
 
       - name: Build
         shell: bash
