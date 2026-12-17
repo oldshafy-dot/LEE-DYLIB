@@ -1,0 +1,7 @@
+Package: com.shafay.x
+Name: X
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: X dynamic library
+Maintainer: Shafay
+Section: Tweaks
