@@ -3,19 +3,11 @@
 static NSString * const kTelegramURLString =
     @"https://t.me/+oM_WXvmVFX4zMmY1";
 
-static BOOL gDidOpenTelegram = NO;
-
-static void OpenTelegramOnce(void) {
-    if (gDidOpenTelegram) {
-        return;
-    }
-
+static void OpenTelegramOnLaunch(void) {
     UIApplication *application = UIApplication.sharedApplication;
     if (!application) {
         return;
     }
-
-    gDidOpenTelegram = YES;
 
     NSURL *url = [NSURL URLWithString:kTelegramURLString];
     if (!url) {
@@ -33,7 +25,7 @@ static void OpenTelegramOnce(void) {
 
 - (void)applicationDidBecomeActive:(UIApplication *)application {
     %orig;
-    OpenTelegramOnce();
+    OpenTelegramOnLaunch();
 }
 
 %end
