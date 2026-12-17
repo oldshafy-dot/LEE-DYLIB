@@ -18,18 +18,30 @@ jobs:
       - name: Install Theos
         shell: bash
         run: |
+          set -euxo pipefail
           rm -rf "$THEOS"
-          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
+          git clone --depth=1 --recursive https://github.com/theos/theos.git "$THEOS"
           test -f "$THEOS/Makefile"
+          mkdir -p "$THEOS/sdks"
+          SDK_ROOT="$(xcode-select -p)/Platforms/iPhoneOS.platform/Developer/SDKs"
+          SDK="$(find "$SDK_ROOT" -maxdepth 1 -type d -name 'iPhoneOS*.sdk' | sort -V | tail -1)"
+          test -n "$SDK"
+          ln -sfn "$SDK" "$THEOS/sdks/$(basename "$SDK")"
+          ls -la "$THEOS/sdks"
 
       - name: Verify Xcode toolchain
+        shell: bash
         run: |
+          set -euxo pipefail
           xcode-select -p
           xcodebuild -version
           clang --version
+          xcrun --sdk iphoneos --show-sdk-path
 
       - name: Build
+        shell: bash
         run: |
+          set -euxo pipefail
           make clean
           make package FINALPACKAGE=1
 
