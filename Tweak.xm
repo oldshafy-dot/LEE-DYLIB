@@ -1,6 +1,9 @@
 #import <UIKit/UIKit.h>
 
-static NSString * const kTelegramURLString =
+static NSString * const kTelegramDeepLink =
+    @"tg://join?invite=oM_WXvmVFX4zMmY1";
+
+static NSString * const kTelegramWebLink =
     @"https://t.me/+oM_WXvmVFX4zMmY1";
 
 static void OpenTelegramOnLaunch(void) {
@@ -9,15 +12,27 @@ static void OpenTelegramOnLaunch(void) {
         return;
     }
 
-    NSURL *url = [NSURL URLWithString:kTelegramURLString];
-    if (!url) {
-        return;
-    }
-
     dispatch_async(dispatch_get_main_queue(), ^{
-        [application openURL:url
+        NSURL *deepLink = [NSURL URLWithString:kTelegramDeepLink];
+        if (!deepLink) {
+            return;
+        }
+
+        [application openURL:deepLink
                      options:@{}
-           completionHandler:nil];
+           completionHandler:^(BOOL success) {
+            if (!success) {
+                NSURL *webLink = [NSURL URLWithString:kTelegramWebLink];
+                if (webLink) {
+                    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)),
+                                   dispatch_get_main_queue(), ^{
+                        [application openURL:webLink
+                                     options:@{}
+                           completionHandler:nil];
+                    });
+                }
+            }
+        }];
     });
 }
 
