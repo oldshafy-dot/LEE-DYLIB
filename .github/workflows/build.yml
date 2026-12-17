@@ -9,21 +9,28 @@ on:
 jobs:
   build:
     runs-on: macos-15
+    env:
+      THEOS: /Users/runner/theos
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Install Theos
+        shell: bash
         run: |
-          rm -rf "$HOME/theos"
-          git clone --depth=1 --recursive https://github.com/theos/theos.git "$HOME/theos"
-          test -f "$HOME/theos/Makefile"
-          test -d "$HOME/theos/makefiles"
+          rm -rf "$THEOS"
+          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
+          test -f "$THEOS/Makefile"
+
+      - name: Verify Xcode toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          clang --version
 
       - name: Build
-        env:
-          THEOS: /Users/runner/theos
         run: |
+          make clean
           make package FINALPACKAGE=1
 
       - name: Upload package
@@ -31,3 +38,4 @@ jobs:
         with:
           name: LEE-DYLIB
           path: packages/*
+          if-no-files-found: error
