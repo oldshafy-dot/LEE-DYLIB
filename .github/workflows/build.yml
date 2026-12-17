@@ -15,12 +15,14 @@ jobs:
 
       - name: Install Theos
         run: |
-          git clone --depth=1 https://github.com/theos/theos.git $HOME/theos
-          bash $HOME/theos/bin/bootstrap.sh
+          rm -rf "$HOME/theos"
+          git clone --depth=1 --recursive https://github.com/theos/theos.git "$HOME/theos"
+          test -f "$HOME/theos/Makefile"
+          test -d "$HOME/theos/makefiles"
 
       - name: Build
         env:
-          THEOS: ${{ github.workspace }}/../theos
+          THEOS: /Users/runner/theos
         run: |
           make package FINALPACKAGE=1
 
